@@ -1,0 +1,12 @@
+{
+  "_note": "Written BEFORE the fix. Both races use request_loan(safe=True) with a 0.5 s pause between the check and the write.",
+  "last_copy": {
+    "what": "two members ask for the last copy of B0003 at the same moment (existing test)",
+    "expect": {"approved": 1, "copies_left": 0}
+  },
+  "loan_limit": {
+    "member": 9007, "books": ["B0004", "B0006"],
+    "what": "member 9007 holds 2 loans (limit 3) and asks for two DIFFERENT books at the same moment",
+    "expect": {"approved": 1, "rejected_loan_limit": 1, "active_loans_after": 3}
+  }
+}

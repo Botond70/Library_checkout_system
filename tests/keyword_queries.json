@@ -1,0 +1,20 @@
+{
+  "_note": "Written BEFORE the hybrid search was built or run. Short keyword queries of the kind a library user types (lab 8 also tests codes/keyword queries). Label: every book whose MongoDB `author` field equals `author` is relevant. Only the list of authors with >= 3 books was looked at to write them, no search result. recall@5 = relevant in top-5 / min(5, number of relevant books).",
+  "settings_fixed_before_measuring": {
+    "fts_document": "title + author (weight A), subject_people + subject_places (weight B), description (weight D); Open Library `subjects` NOT indexed because the genre labels were collected from them",
+    "fts_query": "the query's words joined with OR (lab 8 step 3), English stemming and stop words",
+    "rrf_k": 60, "list_depth": 10
+  },
+  "queries": [
+    {"id": 1,  "text": "Stephen King",                    "author": "Stephen King"},
+    {"id": 2,  "text": "agatha christie mystery",         "author": "Agatha Christie"},
+    {"id": 3,  "text": "Sherlock Holmes stories",         "author": "Arthur Conan Doyle"},
+    {"id": 4,  "text": "Percy Jackson",                   "author": "Rick Riordan"},
+    {"id": 5,  "text": "Carl Sagan",                      "author": "Carl Sagan"},
+    {"id": 6,  "text": "Discworld Pratchett",             "author": "Terry Pratchett"},
+    {"id": 7,  "text": "Asimov robots foundation",        "author": "Isaac Asimov"},
+    {"id": 8,  "text": "Hawking black holes",             "author": "Stephen Hawking"},
+    {"id": 9,  "text": "Neil Gaiman",                     "author": "Neil Gaiman"},
+    {"id": 10, "text": "Tom Sawyer Mark Twain",           "author": "Mark Twain"}
+  ]
+}

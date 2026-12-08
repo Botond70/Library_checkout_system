@@ -1,0 +1,31 @@
+{
+  "_note": "Written BEFORE the decision-record code (Project presentation II). Each stored decision must be explainable from its own rows: rule version, input values with source ids and versions, and the checks. 'replay' = apply the stored rule set to the stored inputs only, with no reads from the live tables.",
+  "replay": {
+    "what": "every eligibility case (tests/eligibility_cases.json) is sent through request_loan; every stored decision is replayed",
+    "expect": "replayed outcome and reason == stored outcome and reason, for every stored decision"
+  },
+  "source_change": {
+    "member": 9002, "book": "B0004",
+    "what": "age-10 member borrows B0004 (min_age 0, catalogue v1). Then the catalogue record changes: min_age 16 (v2). The member returns the book and asks again ('today'). [Clarified after first run: without the return, today's answer stops at r6 ALREADY_BORROWED; the expected values were not changed.]",
+    "expect_stored": ["APPROVED", "OK"],
+    "expect_replay": ["APPROVED", "OK"],
+    "expect_stored_catalogue_version": 1,
+    "expect_current_catalogue_version": 2,
+    "expect_today": ["REJECTED", "AGE_RESTRICTED"]
+  },
+  "rule_change": {
+    "member": 9005, "book": "B0005",
+    "what": "member with fines of exactly 5.00 borrows under loan-rules-v1 (limit 5.00). Then loan-rules-v2 lowers the limit to 3.00.",
+    "expect_stored": ["APPROVED", "OK"],
+    "expect_stored_rule_version": "loan-rules-v1",
+    "expect_replay_under_stored_rules": ["APPROVED", "OK"],
+    "expect_new_preview_under_v2": ["REJECTED", "UNPAID_FINES"],
+    "expect_cached_v1_answer_not_served": true
+  },
+  "missing_evidence": {
+    "member": 9002, "book": "B0001",
+    "what": "the MongoDB catalogue record of B0001 (min_age 18) is missing; an age-10 member asks for it",
+    "before_this_change": ["APPROVED", "OK"],
+    "expect": ["NEEDS_REVIEW", "CATALOGUE_MISSING"]
+  }
+}

@@ -15,7 +15,7 @@ def graph_alternatives(book_id, limit=5):
     """Other books by the same author, books sharing the most subjects, plus 'readers also borrowed'."""
     with neo().session() as s:
         same_author = s.run("""MATCH (:Book {book_id:$id})-[:WRITTEN_BY]->(a)<-[:WRITTEN_BY]-(o:Book)
-                               WHERE o.book_id <> $id RETURN o.book_id AS id LIMIT $n""", id=book_id, n=limit)
+                               WHERE o.book_id <> $id RETURN o.book_id AS id ORDER BY id LIMIT $n""", id=book_id, n=limit)
         a = [r["id"] for r in same_author]
         also = s.run("""MATCH (:Book {book_id:$id})<-[:BORROWED]-(m:Member)-[:BORROWED]->(o:Book)
                         WHERE o.book_id <> $id

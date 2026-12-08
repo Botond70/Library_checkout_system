@@ -1,0 +1,9 @@
+{
+  "_note": "Written BEFORE the fix. A cached decision must never outlive a change of the data it was computed from. Each case: fill the cache, change the source, read again.",
+  "other_member_takes_last_copy": {"watcher": 9001, "taker": 9012, "book": "B0003",
+    "what": "9001 previews B0003 (1 copy, APPROVED, cached); 9012 borrows it", "expect_watcher_next": ["WAITLISTED", "NO_COPIES", "db"]},
+  "book_returned": {"member": 9001, "book": "B0002",
+    "what": "9001 previews B0002 (0 copies, WAITLISTED, cached); the holder returns it", "expect_next": ["APPROVED", "OK", "db"]},
+  "fines_paid": {"member": 9004, "book": "B0004",
+    "what": "9004 previews B0004 (fines 12.50, REJECTED, cached); the fines are paid", "expect_next": ["APPROVED", "OK", "db"]}
+}

@@ -6,7 +6,7 @@ real Open Library fields `subject_people` / `subject_places`. validationAction "
 invalid insert is REJECTED, not just logged.
 """
 
-COMMON = ["_id", "ol_key", "title", "author", "genre", "kind", "min_age", "description", "updated_at"]
+COMMON = ["_id", "ol_key", "title", "author", "genre", "kind", "min_age", "description", "updated_at", "version"]
 
 
 def _variant(kind, extra_required, extra_props):
@@ -28,6 +28,7 @@ VALIDATOR = {"$jsonSchema": {
         "kind": {"enum": ["fiction", "nonfiction"]},
         "description": {"bsonType": "string", "minLength": 10},
         "pages": {"bsonType": ["int", "double"], "minimum": 1},
+        "version": {"bsonType": "int", "minimum": 1},   # +1 on every update (catalogue.update_book)
     },
     "oneOf": [
         _variant("fiction", ["subject_people"], {"subject_people": {"bsonType": "array"}}),

@@ -7,7 +7,7 @@ The report (report/REPORT.md) quotes numbers from this output; none are typed in
 """
 import json
 
-from . import config, experiments, load_all, vector_bench
+from . import config, experiments, hybrid, load_all, vector_bench
 
 
 def show(title, data):
@@ -29,6 +29,10 @@ def main():
         ("5_concurrency_last_copy", experiments.concurrency),
         ("6_vector_benchmark", vector_bench.run),
         ("7_update_across_stores", experiments.update_across_stores),
+        ("8_decision_records", experiments.decision_records),
+        ("9_cache_freshness", experiments.cache_freshness),
+        ("10_refresh_failure", experiments.refresh_failure),
+        ("11_hybrid_search", hybrid.run),
     ]:
         results[name] = fn()
         show(name, results[name])

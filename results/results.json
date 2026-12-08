@@ -49,9 +49,9 @@
     },
     "waitlisted_book": "B0002",
     "same_author_ids": [
-      "B0012",
+      "B0004",
       "B0010",
-      "B0004"
+      "B0012"
     ],
     "share_most_subjects": [
       [
@@ -109,11 +109,11 @@
   "5_concurrency_last_copy": {
     "with_row_lock": {
       "results": {
-        "9012": [
+        "9001": [
           "APPROVED",
           "OK"
         ],
-        "9001": [
+        "9012": [
           "WAITLISTED",
           "NO_COPIES"
         ]
@@ -122,16 +122,47 @@
     },
     "without_lock": {
       "results": {
-        "9012": [
+        "9001": [
           "ERROR",
           "CheckViolation"
         ],
-        "9001": [
+        "9012": [
           "APPROVED",
           "OK"
         ]
       },
       "copies_left": 0
+    },
+    "loan_limit_race": {
+      "with_member_lock": {
+        "results": {
+          "B0004": [
+            "APPROVED",
+            "OK"
+          ],
+          "B0006": [
+            "REJECTED",
+            "LOAN_LIMIT"
+          ]
+        },
+        "active_loans_after": 3,
+        "limit": 3
+      },
+      "without_locks": {
+        "results": {
+          "B0006": [
+            "APPROVED",
+            "OK"
+          ],
+          "B0004": [
+            "APPROVED",
+            "OK"
+          ]
+        },
+        "active_loans_after": 4,
+        "limit": 3
+      },
+      "expectations_met": true
     }
   },
   "6_vector_benchmark": {
@@ -145,8 +176,8 @@
       "qdrant payload index": "genre (keyword)",
       "rows": 420,
       "queries": 20,
-      "pgvector plan (ANN, unfiltered)": "Limit  (cost=365.21..374.81 rows=10 width=14) | ->  Index Scan using book_emb_hnsw on book_embeddings  (cost=365.21..768.40 rows=420 width=14) | Order By: (embedding <=> <query vector>)",
-      "pgvector plan (ANN, filtered)": "Limit  (cost=365.21..566.83 rows=10 width=14) | ->  Index Scan using book_emb_hnsw on book_embeddings  (cost=365.21..768.45 rows=20 width=14) | Order By: (embedding <=> <query vector>) | Filter: (genre = 'detective fiction'::text)"
+      "pgvector plan (ANN, unfiltered)": "Limit  (cost=365.21..372.05 rows=10 width=14) | ->  Index Scan using book_emb_hnsw on book_embeddings  (cost=365.21..652.40 rows=420 width=14) | Order By: (embedding <=> <query vector>)",
+      "pgvector plan (ANN, filtered)": "Limit  (cost=365.21..508.83 rows=10 width=14) | ->  Index Scan using book_emb_hnsw on book_embeddings  (cost=365.21..652.45 rows=20 width=14) | Order By: (embedding <=> <query vector>) | Filter: (genre = 'detective fiction'::text)"
     },
     "A_ann_recall_at_10": {
       "pgvector": 1.0,
@@ -195,9 +226,9 @@
       }
     },
     "latency_unfiltered_ms_median": {
-      "pgvector": 0.73,
-      "qdrant (REST)": 7.55,
-      "qdrant (gRPC)": 1.95
+      "pgvector": 0.92,
+      "qdrant (REST)": 3.91,
+      "qdrant (gRPC)": 2.64
     },
     "D_filter": {
       "rows_kept": "20 of 420 = 4.8%",
@@ -206,33 +237,7 @@
           "results_returned_mean": 9,
           "queries_with_fewer_than_10": 8,
           "ANN_recall@10": 0.9,
-          "latency_ms_median": 0.76
-        },
-        "pgvector (ef_search=40, iterative_scan=relaxed_order)": {
-          "results_returned_mean": 10,
-          "queries_with_fewer_than_10": 0,
-          "ANN_recall@10": 1.0,
-          "latency_ms_median": 0.8
-        },
-        "pgvector (ef_search=200, iterative_scan=off)": {
-          "results_returned_mean": 10,
-          "queries_with_fewer_than_10": 0,
-          "ANN_recall@10": 1.0,
-          "latency_ms_median": 0.96
-        },
-        "qdrant (hnsw_ef=64, payload index on genre)": {
-          "results_returned_mean": 10,
-          "queries_with_fewer_than_10": 0,
-          "ANN_recall@10": 1.0,
-          "latency_ms_median": 5.3
-        }
-      },
-      "off_topic_filter": {
-        "pgvector (ef_search=40, iterative_scan=off)": {
-          "results_returned_mean": 1.65,
-          "queries_with_fewer_than_10": 20,
-          "ANN_recall@10": 0.165,
-          "latency_ms_median": 0.79
+          "latency_ms_median": 0.98
         },
         "pgvector (ef_search=40, iterative_scan=relaxed_order)": {
           "results_returned_mean": 10,
@@ -241,16 +246,42 @@
           "latency_ms_median": 1.11
         },
         "pgvector (ef_search=200, iterative_scan=off)": {
-          "results_returned_mean": 8.25,
-          "queries_with_fewer_than_10": 8,
-          "ANN_recall@10": 0.825,
-          "latency_ms_median": 1.06
+          "results_returned_mean": 10,
+          "queries_with_fewer_than_10": 0,
+          "ANN_recall@10": 1.0,
+          "latency_ms_median": 1.36
         },
         "qdrant (hnsw_ef=64, payload index on genre)": {
           "results_returned_mean": 10,
           "queries_with_fewer_than_10": 0,
           "ANN_recall@10": 1.0,
-          "latency_ms_median": 7.63
+          "latency_ms_median": 3.7
+        }
+      },
+      "off_topic_filter": {
+        "pgvector (ef_search=40, iterative_scan=off)": {
+          "results_returned_mean": 1.65,
+          "queries_with_fewer_than_10": 20,
+          "ANN_recall@10": 0.165,
+          "latency_ms_median": 0.77
+        },
+        "pgvector (ef_search=40, iterative_scan=relaxed_order)": {
+          "results_returned_mean": 10,
+          "queries_with_fewer_than_10": 0,
+          "ANN_recall@10": 1.0,
+          "latency_ms_median": 1.64
+        },
+        "pgvector (ef_search=200, iterative_scan=off)": {
+          "results_returned_mean": 8.25,
+          "queries_with_fewer_than_10": 8,
+          "ANN_recall@10": 0.825,
+          "latency_ms_median": 1.46
+        },
+        "qdrant (hnsw_ef=64, payload index on genre)": {
+          "results_returned_mean": 10,
+          "queries_with_fewer_than_10": 0,
+          "ANN_recall@10": 1.0,
+          "latency_ms_median": 4.45
         }
       }
     },
@@ -363,5 +394,696 @@
       ],
       "stale_books_detected": []
     }
+  },
+  "8_decision_records": {
+    "1_replay": {
+      "requests": 19,
+      "decisions_stored": 18,
+      "not_stored": [
+        15
+      ],
+      "replay_matches_stored": 18,
+      "mismatches": []
+    },
+    "2_source_change": {
+      "decision_id": 1,
+      "stored": [
+        "APPROVED",
+        "OK"
+      ],
+      "stored_catalogue": {
+        "version": 1,
+        "min_age": 0
+      },
+      "current_catalogue_version": 2,
+      "replayed": [
+        "APPROVED",
+        "OK"
+      ],
+      "sources_changed_since": [
+        "postgres.books/B0004: v1 -> v2",
+        "mongodb.books/B0004: v1 -> v2"
+      ],
+      "same_request_today": [
+        "REJECTED",
+        "AGE_RESTRICTED"
+      ],
+      "explanation": {
+        "decision_id": 1,
+        "decided_at": "2026-11-30T10:21:37.438885+00:00",
+        "member_id": 9002,
+        "book_id": "B0004",
+        "stored": [
+          "APPROVED",
+          "OK"
+        ],
+        "failed_rule": null,
+        "rule_version": "loan-rules-v1",
+        "rule_params": {
+          "loan_days": 21,
+          "fine_limit_eur": 5.0,
+          "max_active_loans": 3
+        },
+        "inputs": {
+          "loans": {
+            "source": "postgres.loans",
+            "active_loan_ids": [],
+            "holding_loan_id": null
+          },
+          "stock": {
+            "id": "B0004",
+            "found": true,
+            "source": "postgres.books",
+            "version": 1,
+            "copies_available": 3
+          },
+          "member": {
+            "id": 9002,
+            "found": true,
+            "source": "postgres.members",
+            "status": "active",
+            "version": 1,
+            "fines_eur": 0.0,
+            "birth_date": "2016-06-01"
+          },
+          "catalogue": {
+            "id": "B0004",
+            "found": true,
+            "source": "mongodb.library.books",
+            "min_age": 0,
+            "version": 1,
+            "updated_at": "2026-01-01T00:00:00Z"
+          },
+          "reference_date": "2026-06-01"
+        },
+        "checks": [
+          {
+            "pass": true,
+            "rule": "r1_member_exists",
+            "limit": null,
+            "value": 9002
+          },
+          {
+            "pass": true,
+            "rule": "r2_book_exists",
+            "limit": null,
+            "value": "B0004"
+          },
+          {
+            "pass": true,
+            "rule": "r3_member_active",
+            "limit": "active",
+            "value": "active"
+          },
+          {
+            "pass": true,
+            "rule": "r4_fines",
+            "limit": 5.0,
+            "value": 0.0
+          },
+          {
+            "pass": true,
+            "rule": "r5_active_loans",
+            "limit": 3,
+            "value": 0
+          },
+          {
+            "pass": true,
+            "rule": "r6_not_holding",
+            "limit": null,
+            "value": null
+          },
+          {
+            "pass": true,
+            "rule": "r7_catalogue_present",
+            "limit": null,
+            "value": "B0004"
+          },
+          {
+            "pass": true,
+            "rule": "r7_age",
+            "limit": 0,
+            "value": 10
+          },
+          {
+            "pass": true,
+            "rule": "r8_copy_available",
+            "limit": 1,
+            "value": 3
+          }
+        ],
+        "replayed_from_stored_rows": [
+          "APPROVED",
+          "OK"
+        ],
+        "replay_matches": true,
+        "sources_changed_since": [
+          "postgres.books/B0004: v1 -> v2",
+          "mongodb.books/B0004: v1 -> v2"
+        ]
+      }
+    },
+    "3_rule_change": {
+      "decision_id": 1,
+      "stored": [
+        "APPROVED",
+        "OK"
+      ],
+      "stored_rule_version": "loan-rules-v1",
+      "replayed_under_stored_rules": [
+        "APPROVED",
+        "OK"
+      ],
+      "replayed_under_v2_for_comparison": [
+        "REJECTED",
+        "UNPAID_FINES"
+      ],
+      "preview_before_change": [
+        "APPROVED",
+        "OK",
+        "db"
+      ],
+      "preview_after_change": [
+        "REJECTED",
+        "UNPAID_FINES",
+        "db"
+      ],
+      "cached_v1_answer_served_after_change": false,
+      "sources_changed_since": [
+        "postgres.books/B0005: v1 -> v2",
+        "rules: loan-rules-v1 -> loan-rules-v2"
+      ]
+    },
+    "4_missing_evidence": {
+      "before_this_change": [
+        "APPROVED",
+        "OK"
+      ],
+      "now": [
+        "NEEDS_REVIEW",
+        "CATALOGUE_MISSING"
+      ],
+      "stored_catalogue_input": {
+        "id": "B0001",
+        "found": false,
+        "source": "mongodb.library.books"
+      }
+    },
+    "expectations_met": {
+      "replay": true,
+      "source_change": true,
+      "rule_change": true,
+      "missing_evidence": true
+    }
+  },
+  "9_cache_freshness": {
+    "other_member_takes_last_copy": {
+      "before": [
+        "APPROVED",
+        "OK",
+        "db"
+      ],
+      "next_read": [
+        "WAITLISTED",
+        "NO_COPIES",
+        "db"
+      ],
+      "expect": [
+        "WAITLISTED",
+        "NO_COPIES",
+        "db"
+      ]
+    },
+    "book_returned": {
+      "before": [
+        "WAITLISTED",
+        "NO_COPIES",
+        "db"
+      ],
+      "next_read": [
+        "APPROVED",
+        "OK",
+        "db"
+      ],
+      "expect": [
+        "APPROVED",
+        "OK",
+        "db"
+      ]
+    },
+    "fines_paid": {
+      "before": [
+        "REJECTED",
+        "UNPAID_FINES",
+        "db"
+      ],
+      "next_read": [
+        "APPROVED",
+        "OK",
+        "db"
+      ],
+      "expect": [
+        "APPROVED",
+        "OK",
+        "db"
+      ]
+    },
+    "expectations_met": 3,
+    "cases": 3
+  },
+  "10_refresh_failure": {
+    "before_change": {
+      "stale": {},
+      "pending": []
+    },
+    "after_change": {
+      "catalogue_version": 2,
+      "stale": {
+        "B0004": [
+          "pgvector",
+          "qdrant",
+          "neo4j",
+          "redis"
+        ]
+      },
+      "pending": [
+        "B0004"
+      ]
+    },
+    "crash": "simulated crash after the pgvector copy",
+    "after_crash": {
+      "stale": {
+        "B0004": [
+          "qdrant",
+          "neo4j",
+          "redis"
+        ]
+      },
+      "pending": [
+        "B0004"
+      ],
+      "redis_answer_for_9002": [
+        "APPROVED",
+        "OK",
+        "cache"
+      ]
+    },
+    "relay_rerun": {
+      "refreshed": [
+        "B0004"
+      ],
+      "failed": {}
+    },
+    "after_relay": {
+      "stale": {},
+      "pending": [],
+      "copy_versions": {
+        "pgvector": 2,
+        "qdrant": 2,
+        "neo4j": 2
+      },
+      "graph_author": "Corrected Author",
+      "answer_for_9002": [
+        "REJECTED",
+        "AGE_RESTRICTED",
+        "db"
+      ]
+    },
+    "expectations_met": {
+      "after_crash": true,
+      "after_relay": true
+    }
+  },
+  "11_hybrid_search": {
+    "settings": {
+      "rrf_k": 60,
+      "list_depth": 10,
+      "fts": "title+author A, people+places B, description D; OR query, english config; subjects not indexed"
+    },
+    "genre_queries (20, paraphrased)": {
+      "vector": {
+        "recall@5": 0.58,
+        "MRR@10": 0.775
+      },
+      "full_text": {
+        "recall@5": 0.3,
+        "MRR@10": 0.415
+      },
+      "hybrid_rrf": {
+        "recall@5": 0.51,
+        "MRR@10": 0.7725
+      },
+      "queries_with_no_fts_match": 0,
+      "per_query": [
+        {
+          "id": 1,
+          "text": "a clever sleuth investigates a murder and questions the suspects",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            3,
+            4,
+            4
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 2,
+          "text": "a fast, tense story of conspiracy, spies and a dangerous chase",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            0,
+            1,
+            1
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 3,
+          "text": "space travel, aliens and future technology on distant planets",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            1,
+            1,
+            1
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 4,
+          "text": "wizards, magic swords and a quest in an imaginary kingdom",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            3,
+            2,
+            2
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 5,
+          "text": "a novel set in a past century that follows families through war and social change",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            1,
+            2,
+            2
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 6,
+          "text": "two people fall in love despite family and class obstacles",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            3,
+            3,
+            4
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 7,
+          "text": "a terrifying story of monsters, ghosts and supernatural dread",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            3,
+            1,
+            3
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 8,
+          "text": "a teenager struggles with growing up, friends and identity at school",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            1,
+            1,
+            1
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 9,
+          "text": "children go on an exciting journey with animals and treasure",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            1,
+            0,
+            1
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 10,
+          "text": "a comic-book story told in drawings and panels",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            5,
+            0,
+            2
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 11,
+          "text": "a collection of verses and lyrical poems",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            5,
+            4,
+            5
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 12,
+          "text": "the life story of a famous person told by a biographer",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            1,
+            0,
+            1
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 13,
+          "text": "an author's journey through foreign countries and what they saw there",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            2,
+            0,
+            1
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 14,
+          "text": "recipes and techniques for preparing meals at home",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            5,
+            2,
+            4
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 15,
+          "text": "practical advice to improve your confidence, relationships and personal success",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            5,
+            2,
+            5
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 16,
+          "text": "an accessible explanation of how nature and the universe work, for general readers",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            5,
+            2,
+            3
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 17,
+          "text": "the real story of a notorious murder case and the trial that followed",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            4,
+            0,
+            3
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 18,
+          "text": "the battles and leaders of the second world war",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            4,
+            0,
+            2
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 19,
+          "text": "great thinkers asking what is truth, knowledge and the good life",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            2,
+            1,
+            1
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 20,
+          "text": "learn to write computer programs and design software",
+          "relevant": 20,
+          "hits@5 vector/fts/hybrid": [
+            4,
+            4,
+            5
+          ],
+          "fts_results": 10
+        }
+      ]
+    },
+    "keyword_queries (10)": {
+      "vector": {
+        "recall@5": 0.7383,
+        "MRR@10": 0.9
+      },
+      "full_text": {
+        "recall@5": 0.98,
+        "MRR@10": 0.95
+      },
+      "hybrid_rrf": {
+        "recall@5": 0.9417,
+        "MRR@10": 1.0
+      },
+      "queries_with_no_fts_match": 0,
+      "per_query": [
+        {
+          "id": 1,
+          "text": "Stephen King",
+          "relevant": 10,
+          "hits@5 vector/fts/hybrid": [
+            4,
+            5,
+            5
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 2,
+          "text": "agatha christie mystery",
+          "relevant": 4,
+          "hits@5 vector/fts/hybrid": [
+            2,
+            4,
+            3
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 3,
+          "text": "Sherlock Holmes stories",
+          "relevant": 4,
+          "hits@5 vector/fts/hybrid": [
+            4,
+            4,
+            4
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 4,
+          "text": "Percy Jackson",
+          "relevant": 11,
+          "hits@5 vector/fts/hybrid": [
+            5,
+            4,
+            5
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 5,
+          "text": "Carl Sagan",
+          "relevant": 4,
+          "hits@5 vector/fts/hybrid": [
+            3,
+            4,
+            4
+          ],
+          "fts_results": 5
+        },
+        {
+          "id": 6,
+          "text": "Discworld Pratchett",
+          "relevant": 3,
+          "hits@5 vector/fts/hybrid": [
+            0,
+            3,
+            2
+          ],
+          "fts_results": 3
+        },
+        {
+          "id": 7,
+          "text": "Asimov robots foundation",
+          "relevant": 3,
+          "hits@5 vector/fts/hybrid": [
+            2,
+            3,
+            3
+          ],
+          "fts_results": 8
+        },
+        {
+          "id": 8,
+          "text": "Hawking black holes",
+          "relevant": 3,
+          "hits@5 vector/fts/hybrid": [
+            2,
+            3,
+            3
+          ],
+          "fts_results": 10
+        },
+        {
+          "id": 9,
+          "text": "Neil Gaiman",
+          "relevant": 8,
+          "hits@5 vector/fts/hybrid": [
+            5,
+            5,
+            5
+          ],
+          "fts_results": 9
+        },
+        {
+          "id": 10,
+          "text": "Tom Sawyer Mark Twain",
+          "relevant": 3,
+          "hits@5 vector/fts/hybrid": [
+            3,
+            3,
+            3
+          ],
+          "fts_results": 10
+        }
+      ]
+    },
+    "sql_statement_matches_python_rrf": "30 / 30"
   }
 }

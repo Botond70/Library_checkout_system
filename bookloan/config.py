@@ -20,6 +20,11 @@ QDRANT_COLLECTION = "books"
 REFERENCE_DATE = date(2026, 6, 1)   # fixed "today": ages (and test results) never change over time
 MAX_ACTIVE_LOANS = 3         # a member may hold at most 3 books at once
 FINE_LIMIT_EUR = 5.00        # fines ABOVE this block new loans (exactly 5.00 is still fine)
+LOAN_DAYS = 21
+# The constants above only SEED the first rule set. The decision reads the CURRENT rule set from
+# PostgreSQL (table rule_sets), so a rule change is a new versioned row, not a code edit.
+INITIAL_RULE_VERSION = "loan-rules-v1"
+INITIAL_RULES = {"max_active_loans": MAX_ACTIVE_LOANS, "fine_limit_eur": FINE_LIMIT_EUR, "loan_days": LOAN_DAYS}
 DECISION_TTL_SECONDS = 300   # how long a cached decision lives in Redis
 
 # --- vectors ---

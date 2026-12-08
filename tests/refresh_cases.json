@@ -1,0 +1,8 @@
+{
+  "_note": "Written BEFORE the fix. One catalogue change (B0004 description + author + min_age, as in update_across_stores); the refresh crashes after the pgvector copy and before Qdrant.",
+  "book": "B0004",
+  "crash_after": "pgvector",
+  "expect_after_crash": {"stale_copies_reported": ["qdrant", "neo4j", "redis"], "change_still_pending": true},
+  "expect_after_relay_rerun": {"stale_copies_reported": [], "change_still_pending": false,
+                               "all_copies_at_source_version": true}
+}
